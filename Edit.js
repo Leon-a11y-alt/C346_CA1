@@ -1,0 +1,107 @@
+import React, {useState} from 'react';
+import {StatusBar, Button, Text, TextInput, View, Alert, StyleSheet, TouchableOpacity} from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import {datasource} from './Data';
+import {formatDate} from './Add';
+
+const styles = StyleSheet.create({
+    label: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        marginHorizontal: 10,
+        marginTop: 10,
+    },
+    input: {
+        borderWidth: 1,
+        marginHorizontal: 10,
+        padding: 8,
+    },
+    buttonRow: {
+        flexDirection: 'row',
+    },
+    buttonBox: {
+        flex: 1,
+        margin: 10,
+    },
+});
+
+const Edit = ({navigation, route}) => {
+    const [desc, setDesc] = useState(route.params.key);
+    const [amount, setAmount] = useState(String(route.params.amount));
+    const [date, setDate] = useState(route.params.date);
+    const [note, setNote] = useState(route.params.note);
+    const [showPicker, setShowPicker] = useState(false);
+
+    let indexnum = 1;
+    if (route.params.type == 'Income') {
+        indexnum = 0;
+    }
+
+    return (
+        <View>
+            <StatusBar/>
+            <Text style={styles.label}>Type: {route.params.type}</Text>
+
+            <Text style={styles.label}>Description:</Text>
+            <TextInput style={styles.input} value={desc} maxLength={30} onChangeText={(text) => setDesc(text)}/>
+
+            <Text style={styles.label}>Amount ($):</Text>
+            <TextInput style={styles.input} value={amount} keyboardType='numeric' onChangeText={(text) => setAmount(text)}/>
+
+            <Text style={styles.label}>Date:</Text>
+            <TouchableOpacity style={styles.input} onPress={() => setShowPicker(true)}>
+                <Text>{date}  📅</Text>
+            </TouchableOpacity>
+            {showPicker && (
+                <DateTimePicker
+                    value={new Date(date)}
+                    mode='date'
+                    onValueChange={(event, selectedDate) => {
+                        setShowPicker(false);
+                        setDate(formatDate(selectedDate));
+                    }}
+                    onDismiss={() => setShowPicker(false)}
+                />
+            )}
+
+            <Text style={styles.label}>Note (optional):</Text>
+            <TextInput style={styles.input} value={note} maxLength={50} onChangeText={(text) => setNote(text)}/>
+
+            <View style={styles.buttonRow}>
+                <View style={styles.buttonBox}>
+                    <Button title='Save'
+                            onPress={() => {
+                                let amountNum = parseFloat(amount);
+                                if (desc.trim() == '') {
+                                    Alert.alert('Please enter a description');
+                                } else if (isNaN(amountNum) || amountNum <= 0) {
+                                    Alert.alert('Please enter an amount above 0');
+                                } else {
+                                    let item = datasource[indexnum].data[route.params.index];
+                                    item.key = desc;
+                                    item.amount = amountNum;
+                                    item.date = date;
+                                    item.note = note;
+                                    navigation.navigate('Home');
+                                }
+                            }}
+                    />
+                </View>
+                <View style={styles.buttonBox}>
+                    <Button title='Delete' color='#B3261E'
+                            onPress={() => {
+                                Alert.alert('Are you sure?', 'This item will be deleted.',
+                                    [{text: 'Yes', onPress: () => {
+                                            datasource[indexnum].data.splice(route.params.index, 1);
+                                            navigation.navigate('Home');
+                                        }},
+                                        {text: 'No'}]);
+                            }}
+                    />
+                </View>
+            </View>
+        </View>
+    );
+};
+
+export default Edit;
