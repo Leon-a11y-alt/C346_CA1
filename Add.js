@@ -1,8 +1,10 @@
 import React, {useState} from 'react';
-import {StatusBar, Button, Text, TextInput, View, Alert, StyleSheet, TouchableOpacity} from 'react-native';
+import {StatusBar, Button, Text, TextInput, View, Alert, StyleSheet, TouchableOpacity, Image, ScrollView} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as ImagePicker from 'expo-image-picker';
+import MascotPopup from './MascotPopup';
 
 const styles = StyleSheet.create({
     label: {
@@ -23,12 +25,44 @@ const styles = StyleSheet.create({
         flex: 1,
         margin: 10,
     },
+    photoButton: {
+        backgroundColor: '#F2C14E',
+        marginHorizontal: 10,
+        marginTop: 5,
+        padding: 10,
+        borderRadius: 10,
+        alignItems: 'center',
+    },
+    photoButtonText: {
+        fontSize: 15,
+        fontWeight: 'bold',
+        color: '#0B5D3F',
+    },
+    photo: {
+        width: 150,
+        height: 150,
+        borderRadius: 10,
+        marginTop: 10,
+        alignSelf: 'center',
+    },
 });
 
 const formatDate = (d) => {
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return d.getFullYear() + '-' + month + '-' + day;
+};
+
+const pickPhoto = async (setPhoto) => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.5,
+    });
+    if (!result.canceled) {
+        setPhoto(result.assets[0].uri);
+    }
 };
 
 const Add = ({navigation, route}) => {
@@ -38,15 +72,25 @@ const Add = ({navigation, route}) => {
     const [date, setDate] = useState(formatDate(new Date()));
     const [showPicker, setShowPicker] = useState(false);
     const [note, setNote] = useState('');
+    const [photo, setPhoto] = useState('');
+    const [showPopup, setShowPopup] = useState(false);
 
     const setData = async (value) => {
         await AsyncStorage.setItem('expensedata', value);
-        navigation.navigate('Home');
+        setShowPopup(true);
     };
 
     return (
-        <View>
+        <ScrollView>
             <StatusBar/>
+            <MascotPopup visible={showPopup}
+                         image={require('./assets/mascot/excited.png')}
+                         message={'Oink! ' + type + ' added!'}
+                         onClose={() => {
+                             setShowPopup(false);
+                             navigation.navigate('Home');
+                         }}/>
+
             <Text style={styles.label}>Type:</Text>
             <Picker selectedValue={type} onValueChange={(value) => setType(value)}>
                 <Picker.Item label='Income' value='Income'/>
@@ -78,6 +122,12 @@ const Add = ({navigation, route}) => {
             <Text style={styles.label}>Note (optional):</Text>
             <TextInput style={styles.input} maxLength={50} onChangeText={(text) => setNote(text)}/>
 
+            <Text style={styles.label}>Photo (optional):</Text>
+            <TouchableOpacity style={styles.photoButton} onPress={() => pickPhoto(setPhoto)}>
+                <Text style={styles.photoButtonText}>📷 Choose Photo</Text>
+            </TouchableOpacity>
+            {photo !== '' && <Image source={{uri: photo}} style={styles.photo}/>}
+
             <View style={styles.buttonRow}>
                 <View style={styles.buttonBox}>
                     <Button title='Submit' color='#0B5D3F'
@@ -89,7 +139,7 @@ const Add = ({navigation, route}) => {
                                     Alert.alert('Please enter an amount above 0');
                                 } else {
                                     let mydata = JSON.parse(route.params.datastring);
-                                    let item = {key: desc, amount: amountNum, date: date, note: note, photo: ''};
+                                    let item = {key: desc, amount: amountNum, date: date, note: note, photo: photo};
                                     let indexnum = 1;
                                     if (type == 'Income') {
                                         indexnum = 0;
@@ -102,9 +152,9 @@ const Add = ({navigation, route}) => {
                     />
                 </View>
             </View>
-        </View>
+        </ScrollView>
     );
 };
 
 export default Add;
-export {formatDate};
+export {formatDate, pickPhoto};

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {StatusBar, SectionList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StatusBar, SectionList, StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
 import {datasource} from './Data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -15,6 +15,24 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         borderBottomLeftRadius: 20,
         borderBottomRightRadius: 20,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    bannerMascot: {
+        width: 110,
+        height: 110,
+    },
+    thumbnail: {
+        width: 50,
+        height: 50,
+        borderRadius: 8,
+        marginRight: 10,
+    },
+    cardLeft: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     appTitle: {
         fontSize: 24,
@@ -133,12 +151,16 @@ const Home = ({navigation}) => {
                                       amount: item.amount,
                                       date: item.date,
                                       note: item.note,
+                                      photo: item.photo,
                                   });
                               }}>
-                <View>
-                    <Text style={styles.descText}>{item.key}</Text>
-                    <Text style={styles.smallText}>{item.date}</Text>
-                    {item.note !== '' && <Text style={styles.smallText}>{item.note}</Text>}
+                <View style={styles.cardLeft}>
+                    {item.photo !== '' && <Image source={{uri: item.photo}} style={styles.thumbnail}/>}
+                    <View>
+                        <Text style={styles.descText}>{item.key}</Text>
+                        <Text style={styles.smallText}>{item.date}</Text>
+                        {item.note !== '' && <Text style={styles.smallText}>{item.note}</Text>}
+                    </View>
                 </View>
                 <Text style={[styles.amountText, {color: section.bgcolor}]}>
                     {sign}${item.amount.toFixed(2)}
@@ -151,9 +173,12 @@ const Home = ({navigation}) => {
         <View style={styles.container}>
             <StatusBar/>
             <View style={styles.banner}>
-                <Text style={styles.appTitle}>🐷 Piggy Bank</Text>
-                <Text style={styles.balanceLabel}>Current balance</Text>
-                <Text style={styles.balanceText}>{balanceSign}${Math.abs(balance).toFixed(2)}</Text>
+                <View>
+                    <Text style={styles.appTitle}>Piggy Bank</Text>
+                    <Text style={styles.balanceLabel}>Current balance</Text>
+                    <Text style={styles.balanceText}>{balanceSign}${Math.abs(balance).toFixed(2)}</Text>
+                </View>
+                <Image source={require('./assets/mascot/mascot.png')} style={styles.bannerMascot}/>
             </View>
             <View style={styles.buttonRow}>
                 <TouchableOpacity style={styles.goldButton} onPress={() => {
