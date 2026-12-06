@@ -1,24 +1,75 @@
 import React from 'react';
-import {StatusBar, Button, SectionList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StatusBar, SectionList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {datasource} from './Data';
 
 const styles = StyleSheet.create({
-    headerText: {
-        fontSize: 20,
+    container: {
+        flex: 1,
+        backgroundColor: '#F5F1E6',
+    },
+    banner: {
+        backgroundColor: '#0B5D3F',
+        paddingTop: 45,
+        paddingBottom: 20,
+        paddingHorizontal: 20,
+        borderBottomLeftRadius: 20,
+        borderBottomRightRadius: 20,
+    },
+    appTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#F2C14E',
+    },
+    balanceLabel: {
+        fontSize: 14,
+        color: 'white',
+        marginTop: 10,
+    },
+    balanceText: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: 'white',
+    },
+    buttonRow: {
+        flexDirection: 'row',
         margin: 10,
+    },
+    goldButton: {
+        flex: 1,
+        backgroundColor: '#F2C14E',
+        padding: 12,
+        margin: 5,
+        borderRadius: 10,
+        alignItems: 'center',
+    },
+    goldButtonText: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#0B5D3F',
+    },
+    headerText: {
+        fontSize: 18,
+        marginHorizontal: 10,
+        marginTop: 10,
+        marginBottom: 5,
         padding: 6,
         color: 'white',
         fontWeight: 'bold',
         textAlign: 'center',
+        borderRadius: 8,
+        overflow: 'hidden',
     },
-    row: {
+    card: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        borderWidth: 1,
-        padding: 10,
+        backgroundColor: 'white',
+        padding: 12,
         marginHorizontal: 10,
-        marginBottom: 5,
+        marginBottom: 8,
+        borderRadius: 10,
+        borderLeftWidth: 6,
+        elevation: 2,
     },
     descText: {
         fontSize: 16,
@@ -36,13 +87,27 @@ const styles = StyleSheet.create({
 
 const Home = ({navigation}) => {
 
-    const renderItem = ({item,index, section}) => {
+    let totalIncome = 0;
+    for (let i = 0; i < datasource[0].data.length; i++) {
+        totalIncome = totalIncome + datasource[0].data[i].amount;
+    }
+    let totalExpense = 0;
+    for (let i = 0; i < datasource[1].data.length; i++) {
+        totalExpense = totalExpense + datasource[1].data[i].amount;
+    }
+    let balance = totalIncome - totalExpense;
+    let balanceSign = '';
+    if (balance < 0) {
+        balanceSign = '-';
+    }
+
+    const renderItem = ({item, index, section}) => {
         let sign = '-';
         if (section.title == 'Income') {
             sign = '+';
         }
         return (
-            <TouchableOpacity style={styles.row}
+            <TouchableOpacity style={[styles.card, {borderLeftColor: section.bgcolor}]}
                               onPress={() => {
                                   navigation.navigate('Edit', {
                                       index: index,
@@ -56,7 +121,7 @@ const Home = ({navigation}) => {
                 <View>
                     <Text style={styles.descText}>{item.key}</Text>
                     <Text style={styles.smallText}>{item.date}</Text>
-                    <Text style={styles.smallText}>{item.note}</Text>
+                    {item.note !== '' && <Text style={styles.smallText}>{item.note}</Text>}
                 </View>
                 <Text style={[styles.amountText, {color: section.bgcolor}]}>
                     {sign}${item.amount.toFixed(2)}
@@ -66,11 +131,21 @@ const Home = ({navigation}) => {
     };
 
     return (
-        <View style={{flex: 1}}>
+        <View style={styles.container}>
             <StatusBar/>
-            <Text></Text>
-            <Button title='Add Item' onPress={() => {navigation.navigate('Add')}}/>
-            <Button title='Summary' onPress={() => {navigation.navigate('Summary')}}/>
+            <View style={styles.banner}>
+                <Text style={styles.appTitle}>🐷 Piggy Bank</Text>
+                <Text style={styles.balanceLabel}>Current balance</Text>
+                <Text style={styles.balanceText}>{balanceSign}${Math.abs(balance).toFixed(2)}</Text>
+            </View>
+            <View style={styles.buttonRow}>
+                <TouchableOpacity style={styles.goldButton} onPress={() => {navigation.navigate('Add')}}>
+                    <Text style={styles.goldButtonText}>+ Add Item</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.goldButton} onPress={() => {navigation.navigate('Summary')}}>
+                    <Text style={styles.goldButtonText}>Summary</Text>
+                </TouchableOpacity>
+            </View>
             <SectionList sections={datasource} renderItem={renderItem}
                          renderSectionHeader={({section: {title, bgcolor}}) => (
                              <Text style={[styles.headerText, {backgroundColor: bgcolor}]}>{title}</Text>

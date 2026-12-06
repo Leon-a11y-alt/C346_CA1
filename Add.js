@@ -75,7 +75,7 @@ const Add = ({navigation}) => {
 
             <View style={styles.buttonRow}>
                 <View style={styles.buttonBox}>
-                    <Button title='Submit'
+                    <Button title='Submit' color='#0B5D3F'
                             onPress={() => {
                                 let amountNum = parseFloat(amount);
                                 if (desc.trim() == '') {

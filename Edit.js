@@ -69,7 +69,7 @@ const Edit = ({navigation, route}) => {
 
             <View style={styles.buttonRow}>
                 <View style={styles.buttonBox}>
-                    <Button title='Save'
+                    <Button title='Save' color='#0B5D3F'
                             onPress={() => {
                                 let amountNum = parseFloat(amount);
                                 if (desc.trim() == '') {
