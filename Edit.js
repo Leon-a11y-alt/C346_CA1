@@ -3,7 +3,7 @@ import {StatusBar, Button, Text, TextInput, View, Alert, StyleSheet, TouchableOp
 import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {formatDate, pickPhoto} from './Add';
-import MascotPopup from './MascotPopup';
+import MascotPopup from './components/MascotPopup';
 
 const styles = StyleSheet.create({
     label: {

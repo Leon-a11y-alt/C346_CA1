@@ -4,7 +4,7 @@ import {Picker} from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
-import MascotPopup from './MascotPopup';
+import MascotPopup from './components/MascotPopup';
 
 const styles = StyleSheet.create({
     label: {
