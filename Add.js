@@ -1,8 +1,8 @@
 import React, {useState} from 'react';
 import {StatusBar, Button, Text, TextInput, View, Alert, StyleSheet, TouchableOpacity} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
-import {datasource} from './Data';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const styles = StyleSheet.create({
     label: {
@@ -31,13 +31,18 @@ const formatDate = (d) => {
     return d.getFullYear() + '-' + month + '-' + day;
 };
 
-const Add = ({navigation}) => {
+const Add = ({navigation, route}) => {
     const [type, setType] = useState('Income');
     const [desc, setDesc] = useState('');
     const [amount, setAmount] = useState('');
     const [date, setDate] = useState(formatDate(new Date()));
     const [showPicker, setShowPicker] = useState(false);
     const [note, setNote] = useState('');
+
+    const setData = async (value) => {
+        await AsyncStorage.setItem('expensedata', value);
+        navigation.navigate('Home');
+    };
 
     return (
         <View>
@@ -83,13 +88,15 @@ const Add = ({navigation}) => {
                                 } else if (isNaN(amountNum) || amountNum <= 0) {
                                     Alert.alert('Please enter an amount above 0');
                                 } else {
+                                    let mydata = JSON.parse(route.params.datastring);
                                     let item = {key: desc, amount: amountNum, date: date, note: note, photo: ''};
                                     let indexnum = 1;
                                     if (type == 'Income') {
                                         indexnum = 0;
                                     }
-                                    datasource[indexnum].data.push(item);
-                                    navigation.navigate('Home');
+                                    mydata[indexnum].data.push(item);
+                                    let stringdata = JSON.stringify(mydata);
+                                    setData(stringdata);
                                 }
                             }}
                     />

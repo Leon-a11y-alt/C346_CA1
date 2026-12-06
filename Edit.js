@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {StatusBar, Button, Text, TextInput, View, Alert, StyleSheet, TouchableOpacity} from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import {datasource} from './Data';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {formatDate} from './Add';
 
 const styles = StyleSheet.create({
@@ -36,6 +36,11 @@ const Edit = ({navigation, route}) => {
     if (route.params.type == 'Income') {
         indexnum = 0;
     }
+
+    const setData = async (value) => {
+        await AsyncStorage.setItem('expensedata', value);
+        navigation.navigate('Home');
+    };
 
     return (
         <View>
@@ -77,12 +82,14 @@ const Edit = ({navigation, route}) => {
                                 } else if (isNaN(amountNum) || amountNum <= 0) {
                                     Alert.alert('Please enter an amount above 0');
                                 } else {
-                                    let item = datasource[indexnum].data[route.params.index];
+                                    let mydata = JSON.parse(route.params.datastring);
+                                    let item = mydata[indexnum].data[route.params.index];
                                     item.key = desc;
                                     item.amount = amountNum;
                                     item.date = date;
                                     item.note = note;
-                                    navigation.navigate('Home');
+                                    let stringdata = JSON.stringify(mydata);
+                                    setData(stringdata);
                                 }
                             }}
                     />
@@ -92,8 +99,10 @@ const Edit = ({navigation, route}) => {
                             onPress={() => {
                                 Alert.alert('Are you sure?', 'This item will be deleted.',
                                     [{text: 'Yes', onPress: () => {
-                                            datasource[indexnum].data.splice(route.params.index, 1);
-                                            navigation.navigate('Home');
+                                            let mydata = JSON.parse(route.params.datastring);
+                                            mydata[indexnum].data.splice(route.params.index, 1);
+                                            let stringdata = JSON.stringify(mydata);
+                                            setData(stringdata);
                                         }},
                                         {text: 'No'}]);
                             }}

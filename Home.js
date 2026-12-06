@@ -1,6 +1,7 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {StatusBar, SectionList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {datasource} from './Data';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const styles = StyleSheet.create({
     container: {
@@ -87,13 +88,27 @@ const styles = StyleSheet.create({
 
 const Home = ({navigation}) => {
 
+    const [mydata, setMydata] = useState(datasource);
+
+    const getData = async () => {
+        let datastr = await AsyncStorage.getItem('expensedata');
+        if (datastr != null) {
+            let jsondata = JSON.parse(datastr);
+            setMydata(jsondata);
+        } else {
+            setMydata(datasource);
+        }
+    };
+
+    getData();
+
     let totalIncome = 0;
-    for (let i = 0; i < datasource[0].data.length; i++) {
-        totalIncome = totalIncome + datasource[0].data[i].amount;
+    for (let i = 0; i < mydata[0].data.length; i++) {
+        totalIncome = totalIncome + mydata[0].data[i].amount;
     }
     let totalExpense = 0;
-    for (let i = 0; i < datasource[1].data.length; i++) {
-        totalExpense = totalExpense + datasource[1].data[i].amount;
+    for (let i = 0; i < mydata[1].data.length; i++) {
+        totalExpense = totalExpense + mydata[1].data[i].amount;
     }
     let balance = totalIncome - totalExpense;
     let balanceSign = '';
@@ -109,7 +124,9 @@ const Home = ({navigation}) => {
         return (
             <TouchableOpacity style={[styles.card, {borderLeftColor: section.bgcolor}]}
                               onPress={() => {
+                                  let datastr = JSON.stringify(mydata);
                                   navigation.navigate('Edit', {
+                                      datastring: datastr,
                                       index: index,
                                       type: section.title,
                                       key: item.key,
@@ -139,14 +156,20 @@ const Home = ({navigation}) => {
                 <Text style={styles.balanceText}>{balanceSign}${Math.abs(balance).toFixed(2)}</Text>
             </View>
             <View style={styles.buttonRow}>
-                <TouchableOpacity style={styles.goldButton} onPress={() => {navigation.navigate('Add')}}>
+                <TouchableOpacity style={styles.goldButton} onPress={() => {
+                    let datastr = JSON.stringify(mydata);
+                    navigation.navigate('Add', {datastring: datastr});
+                }}>
                     <Text style={styles.goldButtonText}>+ Add Item</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.goldButton} onPress={() => {navigation.navigate('Summary')}}>
+                <TouchableOpacity style={styles.goldButton} onPress={() => {
+                    let datastr = JSON.stringify(mydata);
+                    navigation.navigate('Summary', {datastring: datastr});
+                }}>
                     <Text style={styles.goldButtonText}>Summary</Text>
                 </TouchableOpacity>
             </View>
-            <SectionList sections={datasource} renderItem={renderItem}
+            <SectionList sections={mydata} renderItem={renderItem}
                          renderSectionHeader={({section: {title, bgcolor}}) => (
                              <Text style={[styles.headerText, {backgroundColor: bgcolor}]}>{title}</Text>
                          )}/>
